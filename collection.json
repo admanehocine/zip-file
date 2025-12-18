@@ -1,0 +1,485 @@
+{
+	"info": {
+		"_postman_id": "216425bf-8fe3-457e-b1ec-8eb7a6cdc5ec",
+		"name": "crud with authentifcation",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "32349298",
+		"_collection_link": "https://snapeats.postman.co/workspace/test~670ee511-df18-47db-91db-247199a6f872/collection/32349298-216425bf-8fe3-457e-b1ec-8eb7a6cdc5ec?action=share&source=collection_link&creator=32349298"
+	},
+	"item": [
+		{
+			"name": "register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let body = JSON.parse(pm.request.body.raw)",
+							"pm.collectionVariables.set(\"username\",body.username)",
+							"pm.collectionVariables.set(\"password\",body.password1)"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"username\": \"{{$randomUserName}}\",\n  \"password1\": \"pass123\",\n  \"password2\": \"pass123\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url_fastapi}}/register",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"access_token\",pm.response.json().access_token);",
+							"pm.collectionVariables.set(\"token_type\",pm.response.json().token_type);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url_fastapi}}/login",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "create employe",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"",
+							"let flag=true; ",
+							"",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"//skyper un test",
+							"",
+							"(flag?pm.test:pm.skip.test)(\"check for age\", function () {",
+							"    let query = JSON.parse(pm.request.body.raw);",
+							"    let resp = pm.response.json();",
+							"",
+							"    console.log(query.age);",
+							"",
+							"    pm.collectionVariables.set(\"id_emp\", resp.id);",
+							"    pm.expect(resp.age).to.eql(query.age);",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "content-type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"{{$randomLastName}}\",\n  \"age\": 44\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url_fastapi}}/employees",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"employees"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get employee",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"check for id\", ()=>{",
+							"    let json_ = pm.response.json()",
+							"    let resp_id=json_.id",
+							"    let req_id=pm.collectionVariables.get(\"id_emp\")",
+							"    pm.expect(resp_id).to.eql(req_id)",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "content-type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": ""
+				},
+				"url": {
+					"raw": "{{url_fastapi}}/employees/{{id_emp}}",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"employees",
+						"{{id_emp}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update employee",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response time is less than 200ms\", function () {",
+							"    pm.expect(pm.response.responseTime).to.be.below(200);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"{{$randomLastName}}\",\n  \"age\": 59\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url_fastapi}}/employees/{{id_emp}}",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"employees",
+						"{{id_emp}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "delete employee",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{url_fastapi}}/employees/{{id_emp}}",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"employees",
+						"{{id_emp}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get employee",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url_fastapi}}/employees/{{id_emp}}",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"employees",
+						"{{id_emp}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "jdd creatation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"statut code is 201\",function(){",
+							"    pm.iterationData.get(\"name\")",
+							"    pm.iterationData.get(\"age\")",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"{{name}}\",\n  \"age\": {{age}}\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url_fastapi}}/employees",
+					"host": [
+						"{{url_fastapi}}"
+					],
+					"path": [
+						"employees"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "{{$randomImageUrl}}",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{$randomImageUrl}}",
+					"host": [
+						"{{$randomImageUrl}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "moke",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://9d7b7a46-ff24-4b43-a510-6d9ab58d7ad8.mock.pstmn.io",
+					"protocol": "https",
+					"host": [
+						"9d7b7a46-ff24-4b43-a510-6d9ab58d7ad8",
+						"mock",
+						"pstmn",
+						"io"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "moke",
+					"originalRequest": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://9d7b7a46-ff24-4b43-a510-6d9ab58d7ad8.mock.pstmn.io",
+							"protocol": "https",
+							"host": [
+								"9d7b7a46-ff24-4b43-a510-6d9ab58d7ad8",
+								"mock",
+								"pstmn",
+								"io"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Content-Type",
+							"value": "application/json",
+							"name": "Content-Type",
+							"description": "",
+							"type": "text"
+						}
+					],
+					"cookie": [
+						{
+							"expires": "Invalid Date",
+							"domain": "",
+							"path": ""
+						}
+					],
+					"body": "{\n    \"message\": \"erreur,  404\"\n}"
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "id_emp",
+			"value": ""
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "token_type",
+			"value": ""
+		},
+		{
+			"key": "username",
+			"value": ""
+		},
+		{
+			"key": "password",
+			"value": ""
+		}
+	]
+}
